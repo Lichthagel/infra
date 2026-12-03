@@ -59,17 +59,6 @@
       "versioning": "semver"
     },
     {
-      "description": "Use GitHub release timestamps for the Homarr Helm chart",
-      "matchFileNames": ["apps/homarr/Chart.yaml"],
-      "matchManagers": ["helmv3"],
-      "matchDepNames": ["homarr"],
-      "overrideDatasource": "github-releases",
-      "overridePackageName": "homarr-labs/charts",
-      "registryUrls": ["https://github.com"],
-      "extractVersion": "^homarr-(?<version>\\d+\\.\\d+\\.\\d+)$",
-      "versioning": "semver"
-    },
-    {
       "description": "Use GitHub release timestamps for Gateway API",
       "matchFileNames": [
         "clusters/hizuru/gateway-api.yaml",

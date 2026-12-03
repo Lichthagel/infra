@@ -1,8 +1,0 @@
-homarr:
-  env:
-    TZ: "Europe/Berlin"
-  persistence:
-    homarrDatabase:
-      enabled: true
-      storageClassName: "local-path"
-      size: "1Gi"
