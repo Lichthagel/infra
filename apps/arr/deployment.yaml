@@ -48,7 +48,7 @@ spec:
               value: 8080,6789,9696,8989,7878,8686,6767
       containers:
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.3.0
+          image: lscr.io/linuxserver/qbittorrent:5.3.1
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
@@ -82,7 +82,7 @@ spec:
               cpu: "500m"
               memory: "1Gi"
         - name: nzbget
-          image: lscr.io/linuxserver/nzbget:26.3.20261023
+          image: lscr.io/linuxserver/nzbget:26.3.20261127
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
@@ -108,7 +108,7 @@ spec:
               cpu: "500m"
               memory: "1Gi"
         - name: prowlarr
-          image: lscr.io/linuxserver/prowlarr:2.6.5
+          image: lscr.io/linuxserver/prowlarr:3.1.0
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
@@ -160,7 +160,7 @@ spec:
               cpu: "500m"
               memory: "1Gi"
         - name: radarr
-          image: lscr.io/linuxserver/radarr:6.4.4
+          image: lscr.io/linuxserver/radarr:7.0.3
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
@@ -188,7 +188,7 @@ spec:
               cpu: "500m"
               memory: "1Gi"
         - name: lidarr
-          image: lscr.io/linuxserver/lidarr:3.1.0
+          image: lscr.io/linuxserver/lidarr:3.1.6
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID

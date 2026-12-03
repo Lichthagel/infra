@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: teruko
-          image: forge.licht.moe/licht/teruko-svelte:latest
+          image: forge.licht.moe/licht/teruko-solid:latest
           imagePullPolicy: Always
           envFrom:
             - secretRef:

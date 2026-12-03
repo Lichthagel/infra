@@ -1,12 +1,11 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: llamacpp
-  namespace: llamacpp
+  name: floppy
 spec:
-  secretName: llamacpp-tls
+  secretName: floppy-tls
   dnsNames:
-    - llm.licht
+    - floppy.licht.moe
   issuerRef:
-    name: ca-issuer
+    name: acme-issuer
     kind: ClusterIssuer

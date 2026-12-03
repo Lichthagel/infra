@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: oci://quay.io/cilium/charts/cilium
     path: .
-    targetRevision: 1.20.4
+    targetRevision: 1.20.5
     helm:
       valuesObject:
         bpf:
@@ -41,3 +41,31 @@ spec:
   destination:
     server: {{ .Values.cluster.address }}
     namespace: kube-system
+  # Helm generates new certificate data when it renders without a live lookup.
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: cilium-ca
+      namespace: kube-system
+      jsonPointers:
+        - /data/ca.crt
+        - /data/ca.key
+    - group: ""
+      kind: Secret
+      name: hubble-relay-client-certs
+      namespace: kube-system
+      jsonPointers:
+        - /data/ca.crt
+        - /data/tls.crt
+        - /data/tls.key
+    - group: ""
+      kind: Secret
+      name: hubble-server-certs
+      namespace: kube-system
+      jsonPointers:
+        - /data/ca.crt
+        - /data/tls.crt
+        - /data/tls.key
+  syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true
