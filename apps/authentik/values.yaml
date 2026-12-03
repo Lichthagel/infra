@@ -59,6 +59,8 @@ authentik:
         readOnly: true
 
   global:
+    image:
+      tag: 2026.11.0-distroless
     env:
       - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
         value: 10.244.0.0/16,2001:db8:42::/56,10.96.0.0/12
