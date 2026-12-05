@@ -71,9 +71,11 @@ References:
 
 ## DigitalOcean reasoning variants
 
-The `digitalocean/*` models live in the LiteLLM database. This script applies the
-reasoning effort levels from DigitalOcean's model catalog and is safe to re-run.
-It needs only Python 3.11+ (the `uv run` command below provisions it):
+The `digitalocean/*` models live in the LiteLLM database. This script fetches
+DigitalOcean's live model catalog (`GET /v2/gen-ai/models`) and syncs each
+active model's advertised `reasoning_efforts` into LiteLLM model metadata.
+It is safe to re-run and only PATCHes models that drifted. It needs only
+Python 3.11+ (the `uv run` command below provisions it):
 
 ```bash
 uv run apps/litellm/scripts/sync_digitalocean_reasoning.py --dry-run
@@ -81,6 +83,9 @@ uv run apps/litellm/scripts/sync_digitalocean_reasoning.py
 uv run python -m unittest discover -s apps/litellm/scripts -p 'test_*.py'
 ```
 
-It reads `LITELLM_SETUP_KEY` from the environment or the repository `.env`.
-`digitalocean/deepseek-v4-pro-0813` and the inference-router entries intentionally
-get no variants; the router forwards the effort to whichever model wins.
+It reads `LITELLM_SETUP_KEY` and `DIGITALOCEAN_ACCESS_TOKEN` from the
+environment or the repository `.env`. Models not in the catalog are covered by
+a small manual table (`digitalocean/inference-router` and `:budget`, which get
+no variants; the router forwards the effort to whichever model wins). Any
+other `digitalocean/*` model that is unknown to the catalog is skipped with a
+warning instead of being patched.
