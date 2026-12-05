@@ -39,16 +39,17 @@ over gRPC and WebSocket, and STUN on the public UDP port before ending the windo
 
 ## Vendored chart
 
-`charts/netbird-2.0.0-rc.2.tgz` is based on the upstream
+`charts/netbird/` contains the unpacked upstream
 [`netbird-v2.0.0-rc.2` release](https://github.com/netbirdio/helms/releases/tag/netbird-v2.0.0-rc.2)
 (upstream archive SHA-256:
 `8dd2449919429cb3f82362ed1069c85d0ffed737381c7f853dee63779c89ab16`).
 The upstream chart documents tested backend versions through 0.82.0. The
 values pin backend images to 0.84.1 and the dashboard to v2.100.0, matching the
 current deployment; smoke-test these newer images before rollout. The upstream
-chart has no hostPort option. `chart-local.patch` keeps STUN
-on the same node UDP port rather than introducing a load balancer or changing
-the published port. It uses `Recreate` so the old relay pod releases the port
-before the replacement starts. Rebuild by extracting the upstream archive,
-applying the patch to the extracted `netbird` directory, then packaging that
-directory with `helm package` into `apps/netbird/charts`.
+chart has no hostPort option. `chart-local.patch` aligns chart metadata with the
+pinned images and adds the existing node UDP `hostPort` behavior with a
+`Recreate` strategy. This preserves STUN exposure without introducing a load
+balancer or changing the published port. Rebuild by extracting the upstream
+archive, applying the patch to the extracted `netbird` directory, and committing
+the unpacked chart under `apps/netbird/charts/netbird`. Do not package it into a
+`.tgz`; Helm consumes the unpacked dependency directly.

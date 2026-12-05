@@ -1,4 +1,5 @@
 charts/
+!apps/netbird/charts/
 __pycache__/
 *.py[cod]
 .env
