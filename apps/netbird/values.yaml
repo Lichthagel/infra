@@ -1,79 +1,83 @@
-netbird:
-  # New names avoid changing the immutable selectors of the old dashboard Deployment.
-  fullnameOverride: netbird-v2
-  dashboard:
-    image:
-      tag: v2.100.0
-    config:
-      api:
-        httpEndpoint: https://netbird.licht.moe
-        grpcEndpoint: https://netbird.licht.moe
-      auth:
-        authority: https://netbird.licht.moe/oauth2
-    env:
-      LETSENCRYPT_DOMAIN: "none"
+# New names avoid changing the immutable selectors of the old dashboard Deployment.
+fullnameOverride: netbird-v2
+dashboard:
+  image:
+    tag: v2.100.0
+  config:
+    api:
+      httpEndpoint: https://netbird.licht.moe
+      grpcEndpoint: https://netbird.licht.moe
+    auth:
+      authority: https://netbird.licht.moe/oauth2
+  env:
+    LETSENCRYPT_DOMAIN: "none"
 
-  backend:
-    split:
-      management:
-        image:
-          tag: "0.84.1"
-        persistence:
-          existingClaim: netbird-data
-        config:
-          stuns:
-            - uri: stun:netbird.licht.moe:3478
-              proto: udp
-          relay:
-            addresses:
-              - rels://netbird.licht.moe:443/relay
-            credentialsTTL: 12h
-          signal:
-            uri: netbird.licht.moe:443
-          dataStoreEncryptionKeyRef:
+backend:
+  split:
+    management:
+      image:
+        tag: "0.84.1"
+      persistence:
+        existingClaim: netbird-data
+      config:
+        stuns:
+          - uri: stun:netbird.licht.moe:3478
+            proto: udp
+        relay:
+          addresses:
+            - rels://netbird.licht.moe:443/relay
+          credentialsTTL: 12h
+        signal:
+          uri: netbird.licht.moe:443
+        dataStoreEncryptionKeyRef:
+          name: netbird-v2-credentials
+          key: datastore-encryption-key
+        storeConfig:
+          engine: postgres
+          dsnRef:
             name: netbird-v2-credentials
-            key: datastore-encryption-key
-          storeConfig:
-            engine: postgres
-            dsnRef:
-              name: netbird-v2-credentials
-              key: store-dsn
-          embeddedIdp:
-            issuer: https://netbird.licht.moe/oauth2
-            dashboardRedirectURIs:
-              - https://netbird.licht.moe/nb-auth
-              - https://netbird.licht.moe/nb-silent-auth
-            cliRedirectURIs:
-              - http://localhost:53000/
-            dashboardPostLogoutRedirectURIs:
-              - https://netbird.licht.moe/
-            signKeyRefreshEnabled: false
-            sessionCookieEncryptionKeyRef:
-              name: netbird-v2-credentials
-              key: idp-session-cookie-encryption-key
-            storage:
-              type: postgres
-              config:
-                file: ""
-                dsnRef:
-                  name: netbird-v2-credentials
-                  key: idp-storage-dsn
-        env:
-          NB_ACTIVITY_EVENT_STORE_ENGINE: postgres
-        envFromSecret:
-          NB_ACTIVITY_EVENT_POSTGRES_DSN: netbird-v2-credentials/activity-store-dsn
-      signal:
-        image:
-          tag: "0.84.1"
-      relay:
-        image:
-          tag: "0.84.1"
-        config:
-          exposedAddress: rels://netbird.licht.moe:443/relay
-          authSecretRef:
+            key: store-dsn
+        embeddedIdp:
+          issuer: https://netbird.licht.moe/oauth2
+          dashboardRedirectURIs:
+            - https://netbird.licht.moe/nb-auth
+            - https://netbird.licht.moe/nb-silent-auth
+          cliRedirectURIs:
+            - http://localhost:53000/
+          dashboardPostLogoutRedirectURIs:
+            - https://netbird.licht.moe/
+          signKeyRefreshEnabled: false
+          sessionCookieEncryptionKeyRef:
             name: netbird-v2-credentials
-            key: relay-auth-secret
-          stun:
-            enabled: true
-            ports:
-              - 3478
+            key: idp-session-cookie-encryption-key
+          storage:
+            type: postgres
+            config:
+              file: ""
+              dsnRef:
+                name: netbird-v2-credentials
+                key: idp-storage-dsn
+      env:
+        NB_ACTIVITY_EVENT_STORE_ENGINE: postgres
+      envFromSecret:
+        NB_ACTIVITY_EVENT_POSTGRES_DSN: netbird-v2-credentials/activity-store-dsn
+    signal:
+      image:
+        tag: "0.84.1"
+    relay:
+      image:
+        tag: "0.84.1"
+      config:
+        exposedAddress: rels://netbird.licht.moe:443/relay
+        authSecretRef:
+          name: netbird-v2-credentials
+          key: relay-auth-secret
+        stun:
+          enabled: true
+          ports:
+            - 3478
+      stunService:
+        enabled: true
+        type: ClusterIP
+        externalIPs:
+          - 217.182.193.134

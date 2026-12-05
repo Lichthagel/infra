@@ -1,9 +1,14 @@
 # NetBird v2 cutover on sumireko
 
-The chart replaces the combined server with separate management, signal, and
-relay workloads without changing the public hostname, NetBird version, or PVC.
-The Argo CD Application and its repo path stay the same. The vendored upstream
-chart is the `2.0.0-rc.2` community release candidate, not a GA release.
+Argo CD fetches the NetBird `2.0.0-rc.2` community Helm chart directly from
+`https://netbirdio.github.io/helms`. Chart values live in `values.yaml`; the
+local Git source supplies only the namespace, certificate, PVC, and Traefik
+route manifests. No upstream chart archive or source is vendored in this repo.
+
+The chart is a release candidate, not GA. Its documentation lists tested
+backend versions through `0.82.0`; values pin management, signal, and relay to
+`0.84.1` and the dashboard to `v2.100.0` to match the currently deployed
+versions. Smoke-test these newer images before rollout.
 
 ## Before syncing
 
@@ -27,29 +32,18 @@ new persistent base64-encoded 32-byte key only if there is no encrypted data
 that needs the old key. If the IdP had no cookie encryption key, configure a
 new persistent one and plan for users to sign in again if needed.
 
-## Sync
+## Network and cutover
+
+The chart exposes STUN through a ClusterIP Service with `externalIPs` set to
+`217.182.193.134`, preserving UDP port `3478` without patching the upstream
+chart. This assumes that address is reachable on sumireko and that Cilium
+forwards traffic for Service external IPs. If the public hostname also has an
+IPv6 address, add the corresponding reachable IPv6 address to `stunService.externalIPs`.
 
 Use a maintenance window. Stop the old `netbird-server` through Argo CD (for
 example, sync an intermediate Git revision with its replicas set to zero) and
 wait for the pod to terminate before syncing this chart. The old server and the
-split release must not use the same databases, PVC, or UDP host port at once.
-Sync the final revision with pruning to remove the old workloads. Keep the
-original config Secret for rollback. Verify dashboard login, a peer connection
-over gRPC and WebSocket, and STUN on the public UDP port before ending the window.
-
-## Vendored chart
-
-`charts/netbird/` contains the unpacked upstream
-[`netbird-v2.0.0-rc.2` release](https://github.com/netbirdio/helms/releases/tag/netbird-v2.0.0-rc.2)
-(upstream archive SHA-256:
-`8dd2449919429cb3f82362ed1069c85d0ffed737381c7f853dee63779c89ab16`).
-The upstream chart documents tested backend versions through 0.82.0. The
-values pin backend images to 0.84.1 and the dashboard to v2.100.0, matching the
-current deployment; smoke-test these newer images before rollout. The upstream
-chart has no hostPort option. `chart-local.patch` aligns chart metadata with the
-pinned images and adds the existing node UDP `hostPort` behavior with a
-`Recreate` strategy. This preserves STUN exposure without introducing a load
-balancer or changing the published port. Rebuild by extracting the upstream
-archive, applying the patch to the extracted `netbird` directory, and committing
-the unpacked chart under `apps/netbird/charts/netbird`. Do not package it into a
-`.tgz`; Helm consumes the unpacked dependency directly.
+split release must not use the same databases or PVC at once. Sync the final
+revision with pruning to remove old workloads. Keep the original config Secret
+for rollback. Verify dashboard login, peer connections over gRPC and WebSocket,
+and STUN from outside the cluster before ending the window.
