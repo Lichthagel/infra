@@ -1,0 +1,38 @@
+diff --git a/Chart.yaml b/Chart.yaml
+index c74d0ef..1166063 100644
+--- a/Chart.yaml
++++ b/Chart.yaml
+@@ -2,7 +2,7 @@ annotations:
+   charts.openshift.io/name: NetBird
+   charts.openshift.io/provider: NetBird GmbH
+ apiVersion: v2
+-appVersion: 0.82.0
++appVersion: 0.84.1
+ description: NetBird VPN management platform
+ icon: https://images.crunchbase.com/image/upload/c_pad,h_256,w_256,f_auto,q_auto:eco,dpr_1/kuu5tm1wt09ztp6ctlag
+ kubeVersion: '>=1.24.0-0'
+diff --git a/templates/split/relay/workload.yaml b/templates/split/relay/workload.yaml
+index b971534..c6431bc 100644
+--- a/templates/split/relay/workload.yaml
++++ b/templates/split/relay/workload.yaml
+@@ -17,6 +17,10 @@ metadata:
+   {{- end }}
+ spec:
+   replicas: {{ $values.replicaCount }}
++  {{- if and (not $perPod) $values.config.stun.enabled (not $values.stunService.enabled) }}
++  strategy:
++    type: Recreate
++  {{- end }}
+   {{- if $perPod }}
+   serviceName: {{ include "netbird.componentName" (dict "root" . "component" "relay-headless") }}
+   podManagementPolicy: Parallel
+@@ -134,6 +138,9 @@ spec:
+             {{- range $values.config.stun.ports }}
+             - name: stun-{{ . }}
+               containerPort: {{ . }}
++              {{- if not $values.stunService.enabled }}
++              hostPort: {{ . }}
++              {{- end }}
+               protocol: UDP
+             {{- end }}
+             {{- end }}
