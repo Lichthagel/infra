@@ -68,3 +68,19 @@ persistent volume. Other providers require their own documented login procedure.
 References:
 - https://docs.litellm.ai/docs/providers/chatgpt
 - https://github.com/BerriAI/litellm/tree/v1.104.0/helm/litellm-helm
+
+## DigitalOcean reasoning variants
+
+The `digitalocean/*` models live in the LiteLLM database. This script applies the
+reasoning effort levels from DigitalOcean's model catalog and is safe to re-run.
+It needs only Python 3.11+ (the `uv run` command below provisions it):
+
+```bash
+uv run apps/litellm/scripts/sync_digitalocean_reasoning.py --dry-run
+uv run apps/litellm/scripts/sync_digitalocean_reasoning.py
+uv run python -m unittest discover -s apps/litellm/scripts -p 'test_*.py'
+```
+
+It reads `LITELLM_SETUP_KEY` from the environment or the repository `.env`.
+`digitalocean/deepseek-v4-pro-0813` and the inference-router entries intentionally
+get no variants; the router forwards the effort to whichever model wins.
