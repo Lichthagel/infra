@@ -1,0 +1,142 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: netbird-proxy-certs
+  namespace: netbird
+  annotations:
+    # Keep the claim in the pod's wave for storage classes that bind on scheduling.
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netbird-proxy
+  namespace: netbird
+  annotations:
+    # The proxy registers through the management route in wave 1.
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: netbird-proxy
+  template:
+    metadata:
+      labels:
+        app: netbird-proxy
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: proxy
+          image: docker.io/netbirdio/reverse-proxy:0.84.1
+          env:
+            - name: NB_PROXY_MANAGEMENT_ADDRESS
+              value: https://netbird.licht.moe
+            - name: NB_PROXY_DOMAIN
+              value: nb.licht.moe
+            - name: NB_PROXY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: netbird-proxy-credentials
+                  key: token
+            - name: NB_PROXY_ADDRESS
+              value: ":8443"
+            - name: NB_PROXY_PRIVATE
+              value: "true"
+            - name: NB_PROXY_SUPPORTS_CUSTOM_PORTS
+              value: "false"
+            - name: NB_PROXY_CERTIFICATE_DIRECTORY
+              value: /certs
+            - name: NB_PROXY_CERT_LOCK_METHOD
+              value: flock
+            - name: NB_PROXY_ACME_CERTIFICATES
+              value: "true"
+            - name: NB_PROXY_ACME_CHALLENGE_TYPE
+              value: http-01
+            - name: NB_PROXY_ACME_ADDRESS
+              value: ":8081"
+            - name: NB_PROXY_HEALTH_ADDRESS
+              value: ":8080"
+          ports:
+            - name: tls
+              containerPort: 8443
+            - name: acme
+              containerPort: 8081
+            - name: health
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: health
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: health
+            initialDelaySeconds: 10
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+      volumes:
+        - name: certs
+          persistentVolumeClaim:
+            claimName: netbird-proxy-certs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netbird-proxy
+  namespace: netbird
+spec:
+  selector:
+    app: netbird-proxy
+  ports:
+    - name: tls
+      port: 8443
+      targetPort: tls
+    - name: acme
+      port: 8081
+      targetPort: acme
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: netbird-proxy
+  namespace: netbird
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: HostSNI(`nb.licht.moe`) || HostSNIRegexp(`^[a-z0-9-]+[.]nb[.]licht[.]moe$`)
+      services:
+        - name: netbird-proxy
+          port: 8443
+  tls:
+    passthrough: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: netbird-proxy-acme
+  namespace: netbird
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: (Host(`nb.licht.moe`) || HostRegexp(`^[a-z0-9-]+[.]nb[.]licht[.]moe$`)) && PathPrefix(`/.well-known/acme-challenge/`)
+      services:
+        - name: netbird-proxy
+          port: 8081

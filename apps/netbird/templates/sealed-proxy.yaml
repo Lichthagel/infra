@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: netbird-proxy-credentials
+  namespace: netbird
+spec:
+  encryptedData:
+    token: AgAifoy2yVJ7gURESJbrzFAgs6si9Jp2eC6fDxfFOqleA+nduzhW+QVqo2SooIxxiGhQ+cnOieht8zt/hF/xOd10lkQIHktVJu2fxjNqspFxTsYLoYMNcbw3NtlfWPiOZL1Rr9kUofztvtTkMx7pqqYCkmZ3Qm92x4XtKQSKp4xLQKzUu8qQm7ThEZP2XQ29ZW3EQNXyg5Y7b826Kl2ctn0+97EYgv7PYzuYJ4aoO3bm51ofOlketOpLdfuU4h298vXcFaaUR4TGGXzm7NPpPEPitmrmvfqWGxRn8bJNObQ7A169li3BJFPLiw5njsPy+2uQO4O7cZ6W0qYW2XWuFRsJcf+YHf138r1RRAA4nmDGyYLBvTLg/V51VDv/D4ZJc6tGiMQxtKIY84HgvUhbeFN+ReJtd2puGaSwoaNLRfSzQIbqxwfqJ8qogEOWmTKljuoFYXE2e08GZS7DnaMGLdsoPdIp0s4egE1Fz0GJh9v9wH6+m+kQwEkEAP/s9NuO8iqruyZtleDTR2bGZ3TEg/2bkXzw7VBccglQwlDIDsCZ3xmzmWrZHg22wQGvTb5mTzzOkkkSO63ogi0qOJWO2eZHgG/PLDI9Se1fg30KjapUO2FgSo4YCTrlzra2aAZVgrN3SZXWksWoeJfRz/hSj2VcqsC0Ho4ETSYpwyt73dMAJzZ0s3dBjKgeztft4kqd/EtzSEsUUBNToA769CwaZzbCwNG9Odygeogo8IhDAwUcxFjYc46SwWkF
+  template:
+    metadata:
+      name: netbird-proxy-credentials
+      namespace: netbird
+    type: Opaque

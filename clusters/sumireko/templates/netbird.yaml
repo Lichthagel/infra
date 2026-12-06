@@ -5,10 +5,17 @@ metadata:
   namespace: argo-cd
 spec:
   project: default
-  source:
-    repoURL: https://github.com/Lichthagel/infra
-    path: apps/netbird
-    targetRevision: HEAD
+  sources:
+    - repoURL: https://netbirdio.github.io/helms
+      chart: netbird
+      targetRevision: 2.0.0-rc.2
+      helm:
+        valueFiles:
+          - $values/apps/netbird/values.yaml
+    - repoURL: https://github.com/Lichthagel/infra
+      targetRevision: HEAD
+      ref: values
+      path: apps/netbird/templates
   destination:
     server: {{ .Values.cluster.address }}
     namespace: netbird

@@ -1,0 +1,124 @@
+global:
+  imageRegistry: docker.io
+
+# New names avoid changing the immutable selectors of the old dashboard Deployment.
+fullnameOverride: netbird-v2
+dashboard:
+  image:
+    tag: v2.100.0
+  config:
+    api:
+      httpEndpoint: https://netbird.licht.moe
+      grpcEndpoint: https://netbird.licht.moe
+    auth:
+      authority: https://authentik.licht.moe/application/o/netbird/
+      useAuth0: false
+      supportedScopes: openid profile email offline_access api
+      redirectUri: "/#callback"
+      silentRedirectUri: "/#silent-callback"
+  env:
+    LETSENCRYPT_DOMAIN: "none"
+  envFromSecret:
+    AUTH_CLIENT_ID: netbird-v2-credentials/authentik-client-id
+    AUTH_AUDIENCE: netbird-v2-credentials/authentik-client-id
+
+backend:
+  split:
+    management:
+      image:
+        tag: "0.84.1"
+      persistence:
+        existingClaim: netbird-data
+      config:
+        stuns:
+          - uri: stun:netbird.licht.moe:3478
+            proto: udp
+        relay:
+          addresses:
+            - rels://netbird.licht.moe:443/relay
+          credentialsTTL: 12h
+        signal:
+          uri: netbird.licht.moe:443
+        dataStoreEncryptionKeyRef:
+          name: netbird-v2-credentials
+          key: datastore-encryption-key
+        storeConfig:
+          engine: postgres
+          dsnRef:
+            name: netbird-v2-credentials
+            key: store-dsn
+        embeddedIdp:
+          enabled: false
+        httpConfig:
+          authAudience: "{{ .IDP_CLIENT_ID }}"
+          authIssuer: https://authentik.licht.moe/application/o/netbird/
+          authUserIDClaim: ""
+          authKeysLocation: https://authentik.licht.moe/application/o/netbird/jwks/
+          oidcConfigEndpoint: https://authentik.licht.moe/application/o/netbird/.well-known/openid-configuration
+          idpSignKeyRefreshEnabled: false
+        idpManagerConfig:
+          managerType: authentik
+          clientConfig:
+            issuer: https://authentik.licht.moe/application/o/netbird/
+            tokenEndpoint: https://authentik.licht.moe/application/o/token/
+            clientID: "{{ .IDP_CLIENT_ID }}"
+            clientSecret: ""
+            grantType: client_credentials
+          extraConfig:
+            Password: "{{ .IDP_SERVICE_ACCOUNT_PASSWORD }}"
+            Username: "{{ .IDP_SERVICE_ACCOUNT_USER }}"
+        deviceAuthorizationFlow:
+          provider: hosted
+          providerConfig:
+            clientID: "{{ .IDP_CLIENT_ID }}"
+            clientSecret: ""
+            domain: authentik.licht.moe
+            audience: "{{ .IDP_CLIENT_ID }}"
+            tokenEndpoint: https://authentik.licht.moe/application/o/token/
+            deviceAuthEndpoint: https://authentik.licht.moe/application/o/device/
+            authorizationEndpoint: ""
+            scope: openid
+            useIDToken: false
+            redirectURLs: null
+        pkceAuthorizationFlow:
+          providerConfig:
+            clientID: "{{ .IDP_CLIENT_ID }}"
+            clientSecret: ""
+            domain: ""
+            audience: "{{ .IDP_CLIENT_ID }}"
+            tokenEndpoint: https://authentik.licht.moe/application/o/token/
+            deviceAuthEndpoint: ""
+            authorizationEndpoint: https://authentik.licht.moe/application/o/authorize/
+            scope: openid profile email offline_access api
+            useIDToken: false
+            disablePromptLogin: true
+            redirectURLs:
+              - http://localhost:53000
+      env:
+        NB_ACTIVITY_EVENT_STORE_ENGINE: postgres
+      envFromSecret:
+        NB_ACTIVITY_EVENT_POSTGRES_DSN: netbird-v2-credentials/activity-store-dsn
+        IDP_CLIENT_ID: netbird-v2-credentials/authentik-client-id
+        IDP_SERVICE_ACCOUNT_USER: netbird-v2-credentials/authentik-service-account-user
+        IDP_SERVICE_ACCOUNT_PASSWORD: netbird-v2-credentials/authentik-service-account-password
+    signal:
+      image:
+        tag: "0.84.1"
+    relay:
+      image:
+        tag: "0.84.1"
+      config:
+        exposedAddress: rels://netbird.licht.moe:443/relay
+        authSecretRef:
+          name: netbird-v2-credentials
+          key: relay-auth-secret
+        stun:
+          enabled: true
+          ports:
+            - 3478
+      stunService:
+        enabled: true
+        type: ClusterIP
+        externalIPs:
+          - 217.182.193.134
+          - "2001:41d0:303:1c86::1"
