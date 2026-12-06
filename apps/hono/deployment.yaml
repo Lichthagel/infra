@@ -19,6 +19,8 @@ spec:
         - name: hono
           image: forge.licht.moe/licht/hono-shinobu:latest
           imagePullPolicy: Always
+          imagePullSecrets:
+            - name: regcred
           env:
             - name: PUID
               value: "1000"
