@@ -1,3 +1,6 @@
+global:
+  imageRegistry: docker.io
+
 # New names avoid changing the immutable selectors of the old dashboard Deployment.
 fullnameOverride: netbird-v2
 dashboard:
