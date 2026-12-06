@@ -1,3 +1,4 @@
+certificates/
 charts/
 __pycache__/
 *.py[cod]
