@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: regcred
+  namespace: hono
+spec:
+  encryptedData:
+    .dockerconfigjson: AgA+3UJwQnka0t0TYydLd3Izgw5J0AT7WaYPoneKJRZzY7ZmwHg7MBIqsxSoDUu3wnxD6F5sYjrld0s2Scd6e/IWSq7Jy6Dep2MazLO623h+HhTRJXhvmPrJv9zDxg4mNgpD9lzPqPd/QVbp6+6616X2hypVGCzZk+ecISCFRzEASxzVYF0D2sER66q+seOFG8xYIGP1qrlR10Kj0IvBDw+NXSE7hT/XiZTlFGErpGYAbHyoSBgsme/6w28ywYLidJGjlOKNbk0LvFZ+N6qHb5fT9ej9Lx0qYTYVCxU4cRdvK8PwcBO2Mk++6wnr4aEG8ChaLks9+5ZJQQfKrPq56kWyGsbKQijSWL6gEXffP3sxwq8pj1LSKRA80BDDS2sB07jf06YCpHf4IWeljTJ1RzkZe3GxonnA4JjEJz8bD045d1fL9Uo1EU0nbA8oNTVaXf7CO+EVSdBwzazPTAP6U7/Nvuk0Er3SEGpUQg4ZMV8ZluCH36W6GGGTgTAa1won1Nzu/YDufJw2ziLYEOea0aCETuENjcYj9erE998KRBJy3LC7sZUcUwj0SJVNzYSFd8A//IrrKCf6tJycS8enlrLDFeRhV5NClUL/DgOQ9lSznpH+CDq+hmOQ9iYyM6GDML6eq/I5RhuyutNheOzRYo7HzF71RrTJ8Rj+pOG70i2pYcpFKu+vFdyHQowCJciyf5JUtuc0vRqgqtl346l1HlHBGCYclUumdKpi8zlnpABxo3YMFuXfVwB+nxC00NoIyhZjc5E5UaLD97BFiW5CAsC4wyzey3nwRNssthYYMnQCk+8jI2nz3PfMjJSsfm2OD0RvHhLKDcYTNs6aCSsCzJjmtFLlqxhhin4+w/63GUK2tJ0ldL57Ujo1edIHn3KL6Id5W3/ZByeKTQLlz9hUuDq1S6iukn6Hq3EwzqEnSRoHtMmHkk+3aGYK2Fz3NVPPs/A/FRghmZucxvsNSR6aVA==
+  template:
+    metadata:
+      name: regcred
+      namespace: hono
+    type: kubernetes.io/dockerconfigjson
