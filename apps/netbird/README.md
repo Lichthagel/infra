@@ -57,3 +57,22 @@ wait for it to terminate before syncing the split workloads. Do not let the old
 and new servers use the same databases or PVC concurrently. Sync with pruning
 to remove old workloads, retain the original config Secret for rollback, and
 verify Authentik login, peer connections over gRPC and WebSocket, and STUN.
+
+## Account reverse proxy
+
+Point `nb.licht.moe` at sumireko's public IPv4 address with an `A` record
+(`217.182.193.134`), and add `*.nb.licht.moe` as a `CNAME` to `nb.licht.moe`.
+Publish an `AAAA` record only if the cluster is reachable on ports 80 and 443
+over IPv6. Traefik passes TLS through on port 443 and forwards only ACME
+HTTP-01 challenges on port 80. The proxy stores certificates on its own PVC.
+
+In NetBird, open **Networking > Reverse Proxy > Clusters > Setup Self-Hosted
+Cluster**, enter `nb.licht.moe`, and copy the generated `nbx_` token. Seal it for
+the Secret `netbird-proxy-credentials` in namespace `netbird` under the key
+`token`. Let Argo CD sync the SealedSecret with the proxy manifests. If the
+dashboard is not running yet, sync the base NetBird resources first so you can
+create the token; the proxy waits for the Secret before starting.
+
+Check that the `nb.licht.moe` cluster shows **Online**, then add a service and
+test its public HTTPS hostname. The deployment also supports NetBird-only
+services; it exposes no custom TCP or UDP ports.
