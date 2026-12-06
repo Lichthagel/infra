@@ -11,9 +11,16 @@ dashboard:
       httpEndpoint: https://netbird.licht.moe
       grpcEndpoint: https://netbird.licht.moe
     auth:
-      authority: https://netbird.licht.moe/oauth2
+      authority: https://authentik.licht.moe/application/o/netbird/
+      useAuth0: false
+      supportedScopes: openid profile email offline_access api
+      redirectUri: "/#callback"
+      silentRedirectUri: "/#silent-callback"
   env:
     LETSENCRYPT_DOMAIN: "none"
+  envFromSecret:
+    AUTH_CLIENT_ID: netbird-v2-credentials/authentik-client-id
+    AUTH_AUDIENCE: netbird-v2-credentials/authentik-client-id
 
 backend:
   split:
@@ -41,29 +48,59 @@ backend:
             name: netbird-v2-credentials
             key: store-dsn
         embeddedIdp:
-          issuer: https://netbird.licht.moe/oauth2
-          dashboardRedirectURIs:
-            - https://netbird.licht.moe/nb-auth
-            - https://netbird.licht.moe/nb-silent-auth
-          cliRedirectURIs:
-            - http://localhost:53000/
-          dashboardPostLogoutRedirectURIs:
-            - https://netbird.licht.moe/
-          signKeyRefreshEnabled: false
-          sessionCookieEncryptionKeyRef:
-            name: netbird-v2-credentials
-            key: idp-session-cookie-encryption-key
-          storage:
-            type: postgres
-            config:
-              file: ""
-              dsnRef:
-                name: netbird-v2-credentials
-                key: idp-storage-dsn
+          enabled: false
+        httpConfig:
+          authAudience: "{{ .IDP_CLIENT_ID }}"
+          authIssuer: https://authentik.licht.moe/application/o/netbird/
+          authUserIDClaim: ""
+          authKeysLocation: https://authentik.licht.moe/application/o/netbird/jwks/
+          oidcConfigEndpoint: https://authentik.licht.moe/application/o/netbird/.well-known/openid-configuration
+          idpSignKeyRefreshEnabled: false
+        idpManagerConfig:
+          managerType: authentik
+          clientConfig:
+            issuer: https://authentik.licht.moe/application/o/netbird/
+            tokenEndpoint: https://authentik.licht.moe/application/o/token/
+            clientID: "{{ .IDP_CLIENT_ID }}"
+            clientSecret: ""
+            grantType: client_credentials
+          extraConfig:
+            Password: "{{ .IDP_SERVICE_ACCOUNT_PASSWORD }}"
+            Username: "{{ .IDP_SERVICE_ACCOUNT_USER }}"
+        deviceAuthorizationFlow:
+          provider: hosted
+          providerConfig:
+            clientID: "{{ .IDP_CLIENT_ID }}"
+            clientSecret: ""
+            domain: authentik.licht.moe
+            audience: "{{ .IDP_CLIENT_ID }}"
+            tokenEndpoint: https://authentik.licht.moe/application/o/token/
+            deviceAuthEndpoint: https://authentik.licht.moe/application/o/device/
+            authorizationEndpoint: ""
+            scope: openid
+            useIDToken: false
+            redirectURLs: null
+        pkceAuthorizationFlow:
+          providerConfig:
+            clientID: "{{ .IDP_CLIENT_ID }}"
+            clientSecret: ""
+            domain: ""
+            audience: "{{ .IDP_CLIENT_ID }}"
+            tokenEndpoint: https://authentik.licht.moe/application/o/token/
+            deviceAuthEndpoint: ""
+            authorizationEndpoint: https://authentik.licht.moe/application/o/authorize/
+            scope: openid profile email offline_access api
+            useIDToken: false
+            disablePromptLogin: true
+            redirectURLs:
+              - http://localhost:53000
       env:
         NB_ACTIVITY_EVENT_STORE_ENGINE: postgres
       envFromSecret:
         NB_ACTIVITY_EVENT_POSTGRES_DSN: netbird-v2-credentials/activity-store-dsn
+        IDP_CLIENT_ID: netbird-v2-credentials/authentik-client-id
+        IDP_SERVICE_ACCOUNT_USER: netbird-v2-credentials/authentik-service-account-user
+        IDP_SERVICE_ACCOUNT_PASSWORD: netbird-v2-credentials/authentik-service-account-password
     signal:
       image:
         tag: "0.84.1"
