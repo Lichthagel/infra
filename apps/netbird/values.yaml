@@ -81,3 +81,4 @@ backend:
         type: ClusterIP
         externalIPs:
           - 217.182.193.134
+          - "2001:41d0:303:1c86::1"
