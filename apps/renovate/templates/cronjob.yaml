@@ -7,6 +7,8 @@ metadata:
   labels:
     app: renovate
 spec:
+  # Pause the legacy schedules before replacing them with CronWorkflows.
+  suspend: true
   schedule: {{ $instance.schedule | quote }}
   timeZone: {{ default "Europe/Berlin" $instance.timeZone | quote }}
   concurrencyPolicy: "Allow"
