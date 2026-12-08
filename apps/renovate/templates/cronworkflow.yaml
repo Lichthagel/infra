@@ -4,6 +4,9 @@ kind: CronWorkflow
 metadata:
   name: renovate-{{ $name }}
   namespace: renovate
+  annotations:
+    # Prune the old CronJobs in wave 0 before applying the new schedules.
+    argocd.argoproj.io/sync-wave: "1"
   labels:
     app: renovate
 spec:

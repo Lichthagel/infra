@@ -14,8 +14,6 @@ kubectl -n renovate get cronworkflows,workflows
 
 ## Cutover
 
-First merge and sync the stacked PR that suspends the legacy CronJobs. Wait at
-least 3 hours 35 minutes after that sync so any already-running job can reach
-its 6300-second active deadline and termination grace period. Then merge this
-migration PR. Its automated prune removes the suspended CronJobs as the
-CronWorkflows become active.
+Sync the main Argo Workflows application first so the shared CRDs are installed.
+The Renovate application prunes the old CronJobs in wave 0 and applies the
+CronWorkflows in wave 1. Pruning can interrupt an in-flight legacy Renovate run.
