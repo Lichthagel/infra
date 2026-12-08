@@ -82,7 +82,7 @@
     },
     {
       "description": "Use GitHub release timestamps for the Renovate container image",
-      "matchFileNames": ["apps/renovate/templates/cronjob.yaml"],
+      "matchFileNames": ["apps/renovate/templates/cronworkflow.yaml"],
       "matchManagers": ["kubernetes"],
       "matchDepNames": ["ghcr.io/renovatebot/renovate"],
       "overrideDatasource": "github-releases",

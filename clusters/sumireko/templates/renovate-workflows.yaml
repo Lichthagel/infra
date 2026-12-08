@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Chart.Name }}-renovate-workflows
+  namespace: argo-cd
+spec:
+  project: default
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-workflows
+      targetRevision: 2.0.21
+      helm:
+        releaseName: renovate-workflows
+        valueFiles:
+          - $values/apps/renovate/workflows-values.yaml
+    - repoURL: https://github.com/Lichthagel/infra
+      targetRevision: HEAD
+      ref: values
+  destination:
+    server: {{ .Values.cluster.address }}
+    namespace: renovate
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false
+      enabled: true
+    syncOptions:
+      - CreateNamespace=true

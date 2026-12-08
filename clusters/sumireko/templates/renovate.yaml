@@ -21,6 +21,6 @@ spec:
     namespace: renovate
   syncPolicy:
     automated:
-      prune: false
+      prune: true
       selfHeal: false
       enabled: true

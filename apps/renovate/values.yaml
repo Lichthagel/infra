@@ -1,4 +1,4 @@
-# Per-instance Renovate CronJob configuration.
-# Each key creates a separate CronJob with its own schedule and secret.
+# Per-instance Renovate CronWorkflow configuration.
+# Each key creates a separate CronWorkflow with its own schedule and secret.
 # ConfigMaps are created manually (name: <instance>-config).
 instances: {}

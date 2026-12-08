@@ -1,0 +1,61 @@
+{{- range $name, $instance := .Values.instances }}
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: renovate-{{ $name }}
+  namespace: renovate
+  labels:
+    app: renovate
+spec:
+  schedules:
+    - {{ $instance.schedule | quote }}
+  timezone: {{ default "Europe/Berlin" $instance.timeZone | quote }}
+  concurrencyPolicy: Allow
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 0
+  workflowMetadata:
+    labels:
+      app: renovate
+  workflowSpec:
+    entrypoint: renovate
+    serviceAccountName: renovate
+    activeDeadlineSeconds: 6300
+    ttlStrategy:
+      secondsAfterCompletion: 86400
+    securityContext:
+      fsGroup: 1000
+    podMetadata:
+      labels:
+        app: renovate
+    volumes:
+      - name: config
+        configMap:
+          name: renovate-{{ $name }}-config
+      - name: cache
+        persistentVolumeClaim:
+          claimName: renovate-{{ $name }}-cache
+    templates:
+      - name: renovate
+        podSpecPatch: '{"terminationGracePeriodSeconds":6300}'
+        container:
+          image: ghcr.io/renovatebot/renovate:45.20.7
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: RENOVATE_CONFIG_FILE
+              value: /usr/src/app/config.json
+            - name: TZ
+              value: {{ default "Europe/Berlin" $instance.timeZone | quote }}
+            - name: LOG_LEVEL
+              value: {{ default "info" $instance.logLevel | quote }}
+          envFrom:
+            - secretRef:
+                name: renovate-{{ $name }}-secret
+          volumeMounts:
+            - name: config
+              mountPath: /usr/src/app/config.json
+              subPath: config.json
+            - name: cache
+              mountPath: /tmp/renovate
+---
+{{- end }}
