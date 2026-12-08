@@ -1,0 +1,44 @@
+fullnameOverride: argo-workflows
+singleNamespace: true
+createAggregateRoles: false
+
+controller:
+  clusterWorkflowTemplates:
+    enabled: false
+  workflowDefaults:
+    spec:
+      serviceAccountName: argo-workflow
+
+server:
+  authModes:
+    - sso
+  clusterWorkflowTemplates:
+    enabled: false
+  sso:
+    enabled: true
+    issuer: https://authentik.licht.moe/application/o/argo-workflows/
+    redirectUrl: https://workflows.licht.moe/oauth2/callback
+    clientId:
+      name: argo-workflows-oidc
+      key: client-id
+    clientSecret:
+      name: argo-workflows-oidc
+      key: client-secret
+    # Authentik's default profile mapping includes the groups claim.
+    scopes:
+      - profile
+    filterGroupsRegex:
+      - '^Argo Workflows (Viewers|Submitters)$'
+    rbac:
+      enabled: true
+      secretWhitelist:
+        - argo-workflows-oidc
+        - argo-workflows-viewer.service-account-token
+        - argo-workflows-submitter.service-account-token
+
+workflow:
+  serviceAccount:
+    create: true
+    name: argo-workflow
+  rbac:
+    create: true
