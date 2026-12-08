@@ -1,16 +1,22 @@
 # Renovate workflows
 
-Each Renovate instance is scheduled by an Argo `CronWorkflow` in the
-`renovate` namespace. The GitHub and GitLab schedules, credentials, config maps,
-and cache PVCs remain separate. The controller is a dedicated single-namespace
-Argo Workflows controller; the UI in `argo-workflows` does not manage this
-namespace.
+The GitHub and GitLab `CronWorkflow`s run in `argo-workflows` and launch Jobs in
+`renovate`, where their credentials, configuration and cache PVCs already live.
+The existing Workflows UI shows each run and its outcome. The Job and its pod
+logs are available through Kubernetes:
 
 Inspect schedules and runs with:
 
 ```sh
-kubectl -n renovate get cronworkflows,workflows
+kubectl -n renovate get jobs -l app=renovate
+kubectl -n renovate logs job/<job-name>
 ```
+
+Each suspended `*-job-template` CronJob supplies the approved Job spec without
+scheduling any runs itself. Admission checks Jobs created by the launcher against
+these templates. The launcher can start extra approved runs, but cannot change
+their pod specs. Jobs are eligible for cleanup one day after finishing. Stopping
+an Argo run does not stop the Job; it still has its own execution deadline.
 
 ## Cutover
 
