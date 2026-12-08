@@ -41,7 +41,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: proxy
-          image: docker.io/netbirdio/reverse-proxy:0.84.1
+          image: docker.io/netbirdio/reverse-proxy:0.85.0
           env:
             - name: NB_PROXY_MANAGEMENT_ADDRESS
               value: https://netbird.licht.moe
