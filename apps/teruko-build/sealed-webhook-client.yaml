@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: argo-workflows-webhook-clients
+  namespace: argo-workflows
+spec:
+  encryptedData:
+    teruko-github-webhook: AgBWcVeN1vGGjlM4FUpR43MTQsRZ4WlsbPqqFAEy4xUBM+qvRKmscbBn8I8IpcwH2df4wQ3O9w8wnqt1KsRLLmi59w50Lir8fPXmzmVQ5z/Bo5qdgZ3Kdzod4+7r2jnQpVbBOXz4x8IlStRiv/RhPzfqHNR9QT/OL2yZqnL3xmY7+V4z35NDDf/qNa5mricoL8MGIcFyKT+AlpblnatCfrSlVkWCn0inJWYHD2OxBixld/nZ6VPCh4EYwp2uSwvdbkK/YqkPfS+qrYy0yVfnqW4geVXbmrahjpW6nKT8LaoEYuxTquhIDmc/dbf3JCr91CS2apcGMn8LtF3Un6DDBO96/JVkxJ/MMXJys2cPxYEp5jLquyPGvMo7GMVeHZ3+J4U58kj6Thj0sQ/YKVkITjAR1dqguCuEdVFZ10bHwsEotT3w7SN8fwwssHCdqIHFzcvr85cp2HrpVnfBupMoESgVYEMiL0N0TorKZZXywSPYc2k4Wqrc47tufWewQQVpB8swMKyaaJBC5q2KDhL95qC7V1pEWo9Msbf9mY88Lc7aSwEwvWtCY6EDByDvH8ujEt5zu15taaFeW4U4vtprOzZnOu/GyUSs/0uFrHy0oaymYKVp/YZMZWSfT91T4zi5SguyZlVwHgovMNdWUJY0+nZ0P7phSCCewMP6faX2S4y8gvnzHfXoWuSFFOO6tpLNJEm5mHvoQURz7YUs3k/7i44cXcb4LAn1O1Nf35It/qv8G40p+KcASzROXjpK7SpbtlDReBH7VlAiWJgxaRR0Us4wafn8tvAedGMDlPrkcB5ZDRh6nzRI6w==
+  template:
+    metadata:
+      name: argo-workflows-webhook-clients
+      namespace: argo-workflows
+    type: Opaque

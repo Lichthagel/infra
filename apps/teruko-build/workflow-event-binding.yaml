@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowEventBinding
+metadata:
+  name: teruko-build
+  namespace: argo-workflows
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  event:
+    selector: >-
+      discriminator == "teruko" &&
+      metadata["x-github-event"] == ["push"] &&
+      payload?.repository?.full_name == "Lichthagel/teruko" &&
+      payload.ref == "refs/heads/main" &&
+      payload.deleted == false &&
+      payload.after != nil &&
+      payload.after matches "^[0-9a-f]{40}$" &&
+      payload.after != "0000000000000000000000000000000000000000"
+  submit:
+    workflowTemplateRef:
+      name: teruko-build
+    arguments:
+      parameters:
+        - name: revision
+          valueFrom:
+            event: payload.after

@@ -1,0 +1,125 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: teruko-build
+  namespace: argo-workflows
+spec:
+  entrypoint: build-and-publish
+  serviceAccountName: argo-workflow
+  podGC:
+    strategy: OnWorkflowCompletion
+    deleteDelayDuration: 1h
+  arguments:
+    parameters:
+      - name: revision
+  volumes:
+    - name: forgejo-auth
+      secret:
+        secretName: teruko-forgejo-push
+        items:
+          - key: .dockerconfigjson
+            path: config.json
+    - name: buildkit-state
+      emptyDir: {}
+  templates:
+    - name: build-and-publish
+      steps:
+        - - name: build
+            template: build-image
+            arguments:
+              parameters:
+                - name: variant
+                  value: "{{item}}"
+            withItems: [nuxt, solid, svelte, tanstack-react]
+        - - name: promote
+            template: promote-current-main
+
+    - name: build-image
+      inputs:
+        parameters:
+          - name: variant
+      container:
+        image: moby/buildkit:v0.35.2-rootless
+        command: [sh, -ec]
+        args:
+          - |
+            case "$REVISION" in
+              ''|*[!0-9a-f]*) echo 'Expected a full Git commit SHA' >&2; exit 1 ;;
+            esac
+            if [ "${#REVISION}" -ne 40 ]; then
+              echo 'Expected a full Git commit SHA' >&2
+              exit 1
+            fi
+            image="forge.licht.moe/licht/teruko-$VARIANT"
+            exec buildctl-daemonless.sh build \
+              --frontend dockerfile.v0 \
+              --opt "context=https://github.com/Lichthagel/teruko.git#$REVISION" \
+              --opt "filename=apps/web-$VARIANT/Containerfile" \
+              --output "type=image,name=$image:$REVISION,push=true"
+        env:
+          - name: REVISION
+            value: "{{workflow.parameters.revision}}"
+          - name: VARIANT
+            value: "{{inputs.parameters.variant}}"
+          - name: DOCKER_CONFIG
+            value: /secrets/forgejo
+          - name: BUILDKITD_FLAGS
+            value: --oci-worker-no-process-sandbox
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          seccompProfile:
+            type: Unconfined
+          appArmorProfile:
+            type: Unconfined
+        volumeMounts:
+          - name: forgejo-auth
+            mountPath: /secrets/forgejo
+            readOnly: true
+          - name: buildkit-state
+            mountPath: /home/user/.local/share/buildkit
+
+    - name: promote-current-main
+      # Serialize the branch check and tag updates across workflow runs.
+      synchronization:
+        mutexes:
+          - name: teruko-promote-latest
+      steps:
+        - - name: head
+            template: read-main-head
+        - - name: tag
+            template: tag-latest
+            when: '"{{steps.head.outputs.result}}" == "{{workflow.parameters.revision}}"'
+            arguments:
+              parameters:
+                - name: variant
+                  value: "{{item}}"
+            withItems: [nuxt, solid, svelte, tanstack-react]
+
+    - name: read-main-head
+      container:
+        image: alpine/git:v2.52.0
+        command: [sh, -ec]
+        args:
+          - |
+            head=$(git ls-remote --exit-code https://github.com/Lichthagel/teruko.git refs/heads/main)
+            printf '%s\n' "${head%%[[:space:]]*}"
+
+    - name: tag-latest
+      inputs:
+        parameters:
+          - name: variant
+      container:
+        image: gcr.io/go-containerregistry/crane:v0.22.1
+        command: [/ko-app/crane]
+        args:
+          - tag
+          - "forge.licht.moe/licht/teruko-{{inputs.parameters.variant}}:{{workflow.parameters.revision}}"
+          - latest
+        env:
+          - name: DOCKER_CONFIG
+            value: /secrets/forgejo
+        volumeMounts:
+          - name: forgejo-auth
+            mountPath: /secrets/forgejo
+            readOnly: true
