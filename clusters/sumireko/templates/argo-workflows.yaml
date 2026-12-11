@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Chart.Name }}-argo-workflows
+  namespace: argo-cd
+spec:
+  project: default
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-workflows
+      targetRevision: 2.0.21
+      helm:
+        releaseName: argo-workflows
+        valueFiles:
+          - $values/apps/argo-workflows/values.yaml
+    - repoURL: https://github.com/Lichthagel/infra
+      targetRevision: HEAD
+      ref: values
+      path: apps/argo-workflows/manifests
+  destination:
+    server: {{ .Values.cluster.address }}
+    namespace: argo-workflows
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

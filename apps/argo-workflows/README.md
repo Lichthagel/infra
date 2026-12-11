@@ -1,0 +1,24 @@
+# Argo Workflows
+
+Argo Workflows runs on `sumireko` in the `argo-workflows` namespace. The UI at
+`https://workflows.licht.moe` uses Authentik OIDC and Argo Workflows SSO RBAC.
+
+## Authentik setup
+
+1. Create an Authentik application with slug `argo-workflows` and a confidential
+   OAuth2/OpenID provider. Use the per-provider issuer and the exact redirect URI
+   `https://workflows.licht.moe/oauth2/callback`. Include Authentik's default
+   `profile` scope mapping and enable including its claims in the ID token.
+2. Assign users to `Argo Workflows Viewers` for read-only access including logs,
+   or `Argo Workflows Submitters` to also submit workflows. Users in neither
+   group have no API access. Grant submitter access only to trusted authors:
+   workflows can run arbitrary containers and may access resources in the
+   workflow namespace.
+3. Provision the `argo-workflows-oidc` Secret in the `argo-workflows` namespace
+   with keys `client-id` and `client-secret`. Use an existing secret-management
+   workflow such as Sealed Secrets; keep plaintext credentials out of Git.
+   Argo Server needs this Secret and the Authentik provider to start.
+
+The controller is restricted to this namespace, and new workflows use the
+`argo-workflow` service account by default. Workflows can be submitted as
+Kubernetes resources in `argo-workflows`.
