@@ -30,5 +30,5 @@ OpenID `profile` scope mapping is selected and **Include claims in ID token** is
 enabled. The ID token must include a `groups` array with the exact,
 case-sensitive name `Argo Workflows Viewers` or `Argo Workflows Submitters`.
 Check that the signing-in user is a member of one of those groups. Argo filters
- out other groups and denies access when neither group matches. Sign out of Argo
+out other groups and denies access when neither group matches. Sign out of Argo
 Workflows and sign back in after changes so Argo reads fresh claims.
