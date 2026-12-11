@@ -4,6 +4,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: renovate-{{ $name }}-cache
   namespace: renovate
+  annotations:
+    # A new local-path claim binds after its first Renovate pod is scheduled.
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   accessModes:
     - ReadWriteOnce

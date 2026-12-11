@@ -1,0 +1,21 @@
+{{- range $name, $instance := .Values.instances }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate-{{ $name }}-job-template
+  namespace: renovate
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app: renovate
+spec:
+  # Used only as a Job template by the CronWorkflow.
+  suspend: true
+  schedule: {{ $instance.schedule | quote }}
+  timeZone: {{ default "Europe/Berlin" $instance.timeZone | quote }}
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 3
+  jobTemplate:
+    spec: {{- include "renovate.jobSpec" (dict "name" $name "instance" $instance "image" $.Values.image) | nindent 6 }}
+---
+{{- end }}

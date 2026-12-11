@@ -1,0 +1,66 @@
+{{- if .Values.instances }}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: renovate-job-launcher
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: batch/v1
+    kind: CronJob
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [jobs]
+  matchConditions:
+    - name: renovate-launcher
+      expression: >-
+        request.namespace == 'renovate' &&
+        request.userInfo.username == 'system:serviceaccount:argo-workflows:renovate-job-launcher'
+  validations:
+    - expression: >-
+        object.metadata.name.matches('^renovate-({{ keys .Values.instances | sortAlpha | join "|" }})-[0-9a-f-]{36}$')
+      message: Only approved Renovate Job names may be launched.
+    # Each binding compares the Job for one instance with its suspended CronJob template.
+    - expression: >-
+        !object.metadata.name.matches('^' + params.metadata.name.replace('-job-template', '') + '-[0-9a-f-]{36}$') || (
+          dyn(object.spec.template.spec) == dyn(params.spec.jobTemplate.spec.template.spec) &&
+          object.metadata.labels == {'app': 'renovate'} &&
+          (!has(object.metadata.annotations) || size(object.metadata.annotations) == 0) &&
+          (!has(object.metadata.ownerReferences) || size(object.metadata.ownerReferences) == 0) &&
+          (!has(object.metadata.finalizers) || size(object.metadata.finalizers) == 0) &&
+          (!has(object.spec.template.metadata.annotations) || size(object.spec.template.metadata.annotations) == 0) &&
+          object.spec.template.metadata.labels['app'] == 'renovate' &&
+          object.spec.template.metadata.labels.all(key, key in [
+            'app', 'batch.kubernetes.io/controller-uid', 'batch.kubernetes.io/job-name', 'controller-uid', 'job-name'
+          ]) &&
+          (!has(object.spec.manualSelector) || !object.spec.manualSelector) &&
+          !object.spec.suspend && !has(object.spec.managedBy) &&
+          object.spec.parallelism == 1 && object.spec.completions == 1 &&
+          object.spec.activeDeadlineSeconds == params.spec.jobTemplate.spec.activeDeadlineSeconds &&
+          object.spec.backoffLimit == params.spec.jobTemplate.spec.backoffLimit &&
+          object.spec.ttlSecondsAfterFinished == params.spec.jobTemplate.spec.ttlSecondsAfterFinished
+        )
+      message: The Job must use the approved Renovate pod spec and execution limits.
+---
+{{- range $name, $_ := .Values.instances }}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: renovate-job-launcher-{{ $name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  policyName: renovate-job-launcher
+  paramRef:
+    name: renovate-{{ $name }}-job-template
+    namespace: renovate
+    parameterNotFoundAction: Deny
+  validationActions: [Deny]
+---
+{{- end }}
+{{- end }}

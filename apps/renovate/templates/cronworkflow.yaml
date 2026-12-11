@@ -1,0 +1,48 @@
+{{- range $name, $instance := .Values.instances }}
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: renovate-{{ $name }}
+  namespace: argo-workflows
+  annotations:
+    # Prune the old CronJobs in wave 0 before applying the new schedules.
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app: renovate
+spec:
+  schedules:
+    - {{ $instance.schedule | quote }}
+  timezone: {{ default "Europe/Berlin" $instance.timeZone | quote }}
+  concurrencyPolicy: Allow
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 0
+  workflowMetadata:
+    labels:
+      app: renovate
+  workflowSpec:
+    entrypoint: renovate
+    serviceAccountName: renovate-job-launcher
+    # Allow for the Job's deadline and pod termination grace period.
+    activeDeadlineSeconds: 13000
+    ttlStrategy:
+      secondsAfterCompletion: 86400
+    templates:
+      - name: renovate
+        resource:
+          action: create
+          flags:
+            - --namespace=renovate
+          successCondition: status.succeeded > 0
+          failureCondition: status.conditions.0.type in (FailureTarget,Failed)
+          manifest: |
+            apiVersion: batch/v1
+            kind: Job
+            metadata:
+              name: 'renovate-{{ $name }}-{{ "{{workflow.uid}}" }}'
+              namespace: renovate
+              labels:
+                app: renovate
+            spec: {{- include "renovate.jobSpec" (dict "name" $name "instance" $instance "image" $.Values.image) | nindent 14 }}
+---
+{{- end }}
