@@ -39,7 +39,7 @@ spec:
         parameters:
           - name: variant
       container:
-        image: moby/buildkit:v0.35.2-rootless
+        image: docker.io/moby/buildkit:v0.35.2-rootless
         command: [sh, -ec]
         args:
           - |
@@ -98,7 +98,7 @@ spec:
 
     - name: read-main-head
       container:
-        image: alpine/git:v2.52.0
+        image: docker.io/alpine/git:v2.52.0
         command: [sh, -ec]
         args:
           - |
