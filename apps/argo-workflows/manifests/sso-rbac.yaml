@@ -47,3 +47,25 @@ subjects:
   - kind: ServiceAccount
     name: argo-workflows-submitter
     namespace: argo-workflows
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: argo-workflows-cluster-template-reader
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [clusterworkflowtemplates]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: argo-workflows-cluster-template-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: argo-workflows-cluster-template-reader
+subjects:
+  - kind: ServiceAccount
+    name: argo-workflows-submitter
+    namespace: argo-workflows

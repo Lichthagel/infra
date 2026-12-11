@@ -15,7 +15,8 @@ Kubernetes resources in `argo-workflows`.
    `profile` scope mapping and enable including its claims in the ID token.
 2. Assign trusted users to `Argo Workflows Admins`, the only group with API
    access. Members can manage all current and future `argoproj.io` resources
-   in the `argo-workflows` namespace and view pod logs.
+   in the `argo-workflows` namespace and view pod logs. They can also browse
+   cluster workflow templates with read-only access.
    Workflows can run arbitrary containers and may access resources in the
    workflow namespace.
 3. Provision the `argo-workflows-oidc` Secret in the `argo-workflows` namespace
