@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/renovatebot/renovate
-  tag: "45.20.7"
+  tag: "45.29.1"
 
 # Per-instance Renovate CronWorkflow configuration.
 # Each key creates a separate CronWorkflow with its own schedule and secret.

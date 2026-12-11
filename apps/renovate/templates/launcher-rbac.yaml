@@ -30,6 +30,13 @@ metadata:
     argocd.argoproj.io/sync-wave: "-1"
 rules:
   - apiGroups: [batch]
+    resources: [cronjobs]
+    resourceNames:
+      {{- range $name, $_ := .Values.instances }}
+      - renovate-{{ $name }}-job-template
+      {{- end }}
+    verbs: [get]
+  - apiGroups: [batch]
     resources: [jobs]
     verbs: [create, get]
 ---

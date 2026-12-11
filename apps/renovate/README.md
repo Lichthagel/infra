@@ -17,6 +17,8 @@ scheduling any runs itself. Admission checks Jobs created by the launcher agains
 these templates. The launcher can start extra approved runs, but cannot change
 their pod specs. Jobs are eligible for cleanup one day after finishing. Stopping
 an Argo run does not stop the Job; it still has its own execution deadline.
+The admission policy uses `admissionregistration.k8s.io/v1` and requires
+Kubernetes 1.30 or later.
 
 ## Cutover
 
