@@ -51,11 +51,18 @@ spec:
               exit 1
             fi
             image="forge.licht.moe/licht/teruko-$VARIANT"
-            exec buildctl-daemonless.sh build \
+            cache="forge.licht.moe/licht/teruko-build-cache"
+            set -- build \
               --frontend dockerfile.v0 \
               --opt "context=https://github.com/Lichthagel/teruko.git#$REVISION" \
               --opt "filename=apps/web-$VARIANT/Containerfile" \
+              --export-cache "type=registry,ref=$cache:$VARIANT,mode=max,ignore-error=true" \
               --output "type=image,name=$image:$REVISION,push=true"
+            # Read all variants' layers, but write only this variant's tag.
+            for cache_variant in nuxt solid svelte tanstack-react; do
+              set -- "$@" --import-cache "type=registry,ref=$cache:$cache_variant"
+            done
+            exec buildctl-daemonless.sh "$@"
         env:
           - name: REVISION
             value: "{{workflow.parameters.revision}}"
