@@ -98,7 +98,7 @@ spec:
 
     - name: read-main-head
       container:
-        image: alpine/git:v2.52.0
+        image: alpine/git:v2.56.1
         command: [sh, -ec]
         args:
           - |
