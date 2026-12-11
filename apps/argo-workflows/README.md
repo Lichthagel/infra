@@ -14,8 +14,8 @@ Kubernetes resources in `argo-workflows`.
    `https://workflows.licht.moe/oauth2/callback`. Include Authentik's default
    `profile` scope mapping and enable including its claims in the ID token.
 2. Assign trusted users to `Argo Workflows Admins`, the only group with API
-   access. Members can manage workflows, workflow templates, cron workflows,
-   and workflow event bindings and view logs in the `argo-workflows` namespace.
+   access. Members can manage all current and future `argoproj.io` resources
+   in the `argo-workflows` namespace and view pod logs.
    Workflows can run arbitrary containers and may access resources in the
    workflow namespace.
 3. Provision the `argo-workflows-oidc` Secret in the `argo-workflows` namespace

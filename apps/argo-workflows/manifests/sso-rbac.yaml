@@ -22,7 +22,7 @@ metadata:
   namespace: argo-workflows
 rules:
   - apiGroups: [argoproj.io]
-    resources: [workflows, workflowtemplates, cronworkflows, workfloweventbindings]
+    resources: ["*"]
     verbs: ["*"]
   - apiGroups: [""]
     resources: [pods]
