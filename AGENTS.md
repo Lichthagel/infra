@@ -35,3 +35,4 @@ No test/lint/typecheck commands exist. This is pure YAML infra.
 - **ArgoCD apps reference their own repo** (`repoURL: https://github.com/Lichthagel/infra`). This is self-hosted GitOps — ArgoCD bootstraps itself from this same repo.
 - **Cilium CNI** is used on `hizuru` and `sumireko` with `kubeProxyReplacement: true`, dual-stack IPv4/IPv6, and Hubble enabled.
 - **Renovate** auto-updates image versions in all YAML files (configured via `kubernetes` + `argocd` managers matching `*.yaml`).
+- **Container images** should use fully qualified references, including the registry host (for example, `docker.io/moby/buildkit:v0.35.2-rootless`); short-name enforcement can reject ambiguous unqualified image names.
