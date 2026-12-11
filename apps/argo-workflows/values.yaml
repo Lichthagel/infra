@@ -12,6 +12,7 @@ controller:
 server:
   authModes:
     - sso
+    - client
   clusterWorkflowTemplates:
     enabled: false
   sso:
@@ -35,6 +36,7 @@ server:
         - argo-workflows-oidc
         - argo-workflows-viewer.service-account-token
         - argo-workflows-submitter.service-account-token
+        - argo-workflows-webhook-clients
 
 workflow:
   serviceAccount:

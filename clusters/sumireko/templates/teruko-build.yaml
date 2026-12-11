@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Chart.Name }}-teruko-build
+  namespace: argo-cd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Lichthagel/infra
+    targetRevision: HEAD
+    path: apps/teruko-build
+  destination:
+    server: {{ .Values.cluster.address }}
+    namespace: argo-workflows

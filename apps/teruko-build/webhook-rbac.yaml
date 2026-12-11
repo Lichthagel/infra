@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: teruko-github-webhook
+  namespace: argo-workflows
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: teruko-github-webhook.service-account-token
+  namespace: argo-workflows
+  annotations:
+    kubernetes.io/service-account.name: teruko-github-webhook
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: teruko-github-webhook
+  namespace: argo-workflows
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workfloweventbindings]
+    verbs: [list]
+  - apiGroups: [argoproj.io]
+    resources: [workflowtemplates]
+    resourceNames: [teruko-build]
+    verbs: [get]
+  - apiGroups: [argoproj.io]
+    resources: [workflows]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: teruko-github-webhook
+  namespace: argo-workflows
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: teruko-github-webhook
+subjects:
+  - kind: ServiceAccount
+    name: teruko-github-webhook
+    namespace: argo-workflows
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: teruko-github-webhook-token-reader
+  namespace: argo-workflows
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [teruko-github-webhook.service-account-token]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: teruko-github-webhook-token-reader
+  namespace: argo-workflows
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: teruko-github-webhook-token-reader
+subjects:
+  - kind: ServiceAccount
+    name: argo-workflows-server
+    namespace: argo-workflows
