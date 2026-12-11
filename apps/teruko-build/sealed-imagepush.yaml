@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: teruko-forgejo-push
+  namespace: argo-workflows
+spec:
+  encryptedData:
+    .dockerconfigjson: AgCI9nCUYyrNTnvLfg0jjfvrVpW0oSkn1lSiqDBIA/UxzI3KK2aFZ7nq3rDqzR66mHuBqHMmZby+5wfulyKzlf5bQrJGXLgsgjEVudH9+uKKwmlIX0NWGLh8nEb2mSgf4ZxA/RSTLHmToxDG+f/IC2CkRmICXsib/WicmWZqt0nPNXxNvuxQrLhPXu7ochxI0jpsC/BKc1CG0/Jf8EtN9Qx94NcrctOfpAbeoGE4w8ZzndTKuucO8FtrOXpkJeD/x3LiS0iKriqcHeGWVH1KtcUCFysImS1aPsnsa8e9UErvwgvWl2wBADsggqm0kMTv5ZaM7CPiBlUQiTcUaz6PhlVOfpmD26gF4bKCntHl75RHm/tMo/pc7OsgNMZscH+f0KtEqlK1WdJjM5VTldsTLIItdDXxOsEmU3ragDOWexgJd5m9Sphyi/BYuDfjp79FZJkoQKD05L3vVN0XGEjD/5/mx2Pdw2tfid3GEPLLtn3e0319o/yvgeNMk/GUY0N6gsdxEPcDGi6H+EJpgtR5LhBvrY8Am5Uz+4tv/Eq+NNIvzoiswWO7TLkmkpekcMXh0UqDKVoMXrgu0/vGeHjA163xG53sF1sWla6oKkeFYMKprWzW76gmOtZrVjQMc9xkdkoLYZGQb2Hv+IXZz/oQ1OXtgQ9AQRzf0YrobPiTIyUZiGXHQvOjt5McrVm6mUw5b8golj7CG7NDyYKb0xOpv6G5cYOhDsqP0Eae0Q+r31RAqRaSdxbnj+pO5xIwzsROOKXe5xSjxNLmWzFXZIHPsCT3jDklAd6mSFJ5l/C7E9FEwms1x/03S4SKLVci50m6v7ebro5o3tMqJ2zfDTtpDbHWf0V9ltDPi4dTA816wfNvyqgxn0HO10QWokN/Gz1OaroMtjZ2AAEph4J2Yh0P+EGCBFaKajh7/zpdI9c/KV7hMhk1IHXAanE2itB4OxDSJgzq5AGkqWC3eAi2ejoQno9mGgAZ40KswDE=
+  template:
+    metadata:
+      name: teruko-forgejo-push
+      namespace: argo-workflows
+    type: Opaque
