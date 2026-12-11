@@ -4,7 +4,7 @@ metadata:
   name: argo-workflows-viewer
   namespace: argo-workflows
   annotations:
-    workflows.argoproj.io/rbac-rule: "'Argo Workflows Viewers' in groups"
+    workflows.argoproj.io/rbac-rule: "'Argo Workflows Viewers' in (get($env, 'groups') ?? [])"
     workflows.argoproj.io/rbac-rule-precedence: "1"
 ---
 apiVersion: v1
@@ -13,7 +13,7 @@ metadata:
   name: argo-workflows-submitter
   namespace: argo-workflows
   annotations:
-    workflows.argoproj.io/rbac-rule: "'Argo Workflows Submitters' in groups"
+    workflows.argoproj.io/rbac-rule: "'Argo Workflows Submitters' in (get($env, 'groups') ?? [])"
     workflows.argoproj.io/rbac-rule-precedence: "2"
 ---
 apiVersion: v1
