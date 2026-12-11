@@ -29,12 +29,11 @@ server:
     scopes:
       - profile
     filterGroupsRegex:
-      - '^Argo Workflows (Viewers|Submitters)$'
+      - '^Argo Workflows Admins$'
     rbac:
       enabled: true
       secretWhitelist:
         - argo-workflows-oidc
-        - argo-workflows-viewer.service-account-token
         - argo-workflows-submitter.service-account-token
         - argo-workflows-webhook-clients
 
