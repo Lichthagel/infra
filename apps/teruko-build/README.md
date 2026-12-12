@@ -36,3 +36,11 @@ Containerfiles at the pushed commit and publishes them as
 `forge.licht.moe/licht/teruko-<variant>:<commit-sha>`. Once all four builds
 succeed, the workflow also updates `latest` if that commit is still at the
 tip of `main`. Publishing does not restart the Teruko deployment.
+
+## Build cache
+
+BuildKit stores intermediate layers in `forge.licht.moe/licht/teruko-build-cache`.
+Each build imports the four variant tags and exports to its own tag. This
+lets later runs and other variants reuse matching layers. On a cold cache,
+parallel builds can still repeat shared steps. A missing cache or failed
+cache export does not block publishing the application images.
