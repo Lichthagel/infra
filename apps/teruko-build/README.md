@@ -35,4 +35,6 @@ A push to `main` builds the Nuxt, Solid, Svelte, and TanStack React
 Containerfiles at the pushed commit and publishes them as
 `forge.licht.moe/licht/teruko-<variant>:<commit-sha>`. Once all four builds
 succeed, the workflow also updates `latest` if that commit is still at the
-tip of `main`. Publishing does not restart the Teruko deployment.
+tip of `main`. After all four `latest` tags are updated, the workflow deletes
+full commit-SHA tags from the four images. Publishing does not restart the
+Teruko deployment.

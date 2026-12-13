@@ -6,6 +6,10 @@ metadata:
 spec:
   entrypoint: build-and-publish
   serviceAccountName: argo-workflow
+  # Keep cleanup from deleting commit tags that another build still needs.
+  synchronization:
+    mutexes:
+      - name: teruko-promote-latest
   podGC:
     strategy: OnWorkflowCompletion
     deleteDelayDuration: 1h
@@ -80,15 +84,19 @@ spec:
             mountPath: /home/user/.local/share/buildkit
 
     - name: promote-current-main
-      # Serialize the branch check and tag updates across workflow runs.
-      synchronization:
-        mutexes:
-          - name: teruko-promote-latest
       steps:
         - - name: head
             template: read-main-head
         - - name: tag
             template: tag-latest
+            when: '"{{steps.head.outputs.result}}" == "{{workflow.parameters.revision}}"'
+            arguments:
+              parameters:
+                - name: variant
+                  value: "{{item}}"
+            withItems: [nuxt, solid, svelte, tanstack-react]
+        - - name: cleanup
+            template: delete-commit-tags
             when: '"{{steps.head.outputs.result}}" == "{{workflow.parameters.revision}}"'
             arguments:
               parameters:
@@ -117,6 +125,37 @@ spec:
           - "forge.licht.moe/licht/teruko-{{inputs.parameters.variant}}:{{workflow.parameters.revision}}"
           - latest
         env:
+          - name: DOCKER_CONFIG
+            value: /secrets/forgejo
+        volumeMounts:
+          - name: forgejo-auth
+            mountPath: /secrets/forgejo
+            readOnly: true
+
+    - name: delete-commit-tags
+      inputs:
+        parameters:
+          - name: variant
+      container:
+        image: gcr.io/go-containerregistry/crane:debug@sha256:e78770b31258a3846f878036d9c1f63fbe4c871f9f56990bf77fd95c013e3c1b
+        command: [/busybox/sh, -ec]
+        args:
+          - |
+            tags=$(/ko-app/crane ls "$IMAGE")
+            while IFS= read -r tag; do
+              case "$tag" in
+                ''|*[!0-9a-f]*) continue ;;
+              esac
+              if [ "${#tag}" -eq 40 ]; then
+                # Delete by tag so latest can keep referencing the same manifest.
+                /ko-app/crane delete "$IMAGE:$tag"
+              fi
+            done <<EOF
+            $tags
+            EOF
+        env:
+          - name: IMAGE
+            value: "forge.licht.moe/licht/teruko-{{inputs.parameters.variant}}"
           - name: DOCKER_CONFIG
             value: /secrets/forgejo
         volumeMounts:
