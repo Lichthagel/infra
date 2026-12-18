@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://netbirdio.github.io/helms
       chart: netbird
-      targetRevision: 2.0.0
+      targetRevision: 2.0.1
       helm:
         valueFiles:
           - $values/apps/netbird/values.yaml
