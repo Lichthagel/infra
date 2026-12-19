@@ -85,6 +85,31 @@ litellm:
     extraEnv:
       - name: CHATGPT_TOKEN_DIR
         value: /var/lib/litellm/provider-auth/chatgpt
+      - name: PROXY_BASE_URL
+        value: https://llm.licht.moe
+      - name: GENERIC_AUTHORIZATION_ENDPOINT
+        value: https://authentik.licht.moe/application/o/authorize/
+      - name: GENERIC_TOKEN_ENDPOINT
+        value: https://authentik.licht.moe/application/o/token/
+      - name: GENERIC_USERINFO_ENDPOINT
+        value: https://authentik.licht.moe/application/o/userinfo/
+      - name: GENERIC_SCOPE
+        value: openid email profile
+      - name: GENERIC_USER_ID_ATTRIBUTE
+        value: sub
+      - name: GENERIC_CLIENT_USE_PKCE
+        value: "true"
+      # LiteLLM reads these from the environment, and the chart fixes the proxy entrypoint.
+      - name: GENERIC_CLIENT_ID
+        valueFrom:
+          secretKeyRef:
+            name: litellm-credentials
+            key: client_id
+      - name: GENERIC_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: litellm-credentials
+            key: client_secret
     envSecrets:
       - litellm-env
 

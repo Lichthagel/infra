@@ -12,6 +12,32 @@ with `helm template sumireko-litellm apps/litellm --namespace litellm` and check
 that the Deployment selector and Service name are unchanged. The wrapper's
 selector helper preserves the existing Deployment's immutable selector.
 
+## Authentik sign-in
+
+Configure the confidential LiteLLM provider in Authentik with a strict redirect
+URI of `https://llm.licht.moe/sso/callback` and bind the application to the
+intended access group. The UI is at `https://llm.licht.moe/ui`.
+
+Before an existing user first signs in, link their Authentik `sub` claim from
+this provider to `sso_user_id` on their existing `LiteLLM_UserTable` row. Keep
+`user_id` unchanged to retain their keys, teams, and role. In `psql`, connect to
+the `litellm` database and replace the example values with the verified IDs:
+
+```sql
+\set litellm_user_id 'existing-liteLLM-user-id'
+\set authentik_sub 'authentik-sub-claim'
+
+UPDATE "LiteLLM_UserTable"
+SET sso_user_id = :'authentik_sub'
+WHERE user_id = :'litellm_user_id'
+  AND (sso_user_id IS NULL OR sso_user_id = :'authentik_sub')
+RETURNING user_id, sso_user_id, user_role;
+```
+
+Expect one row. If no row is returned or the update reports a uniqueness
+conflict, check the existing link before signing in. After signing in, verify
+the same user ID and role and test an existing API key.
+
 ## Persistent authentication files
 
 The chart creates the provider-neutral `litellm-provider-auth` PVC and mounts it
