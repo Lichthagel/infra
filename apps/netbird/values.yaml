@@ -1,10 +1,8 @@
-global:
-  imageRegistry: docker.io
-
 # New names avoid changing the immutable selectors of the old dashboard Deployment.
 fullnameOverride: netbird-v2
 dashboard:
   image:
+    repository: docker.io/netbirdio/dashboard
     tag: v2.100.0
   config:
     api:
@@ -26,6 +24,7 @@ backend:
   split:
     management:
       image:
+        repository: docker.io/netbirdio/management
         tag: "0.84.1"
       persistence:
         existingClaim: netbird-data
@@ -103,9 +102,11 @@ backend:
         IDP_SERVICE_ACCOUNT_PASSWORD: netbird-v2-credentials/authentik-service-account-password
     signal:
       image:
+        repository: docker.io/netbirdio/signal
         tag: "0.84.1"
     relay:
       image:
+        repository: docker.io/netbirdio/relay
         tag: "0.84.1"
       config:
         exposedAddress: rels://netbird.licht.moe:443/relay
