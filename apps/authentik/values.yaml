@@ -61,7 +61,7 @@ authentik:
   global:
     image:
       repository: ghcr.io/goauthentik/server
-      tag: 2026.11.0-distroless
+      tag: 2026.11.1-distroless
     env:
       - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
         value: 10.244.0.0/16,2001:db8:42::/56,10.96.0.0/12
