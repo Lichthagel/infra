@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: qbittorrent-forward-auth
+  namespace: arr
+spec:
+  forwardAuth:
+    address: http://authentik-outpost.authentik-outpost.svc.cluster.local:9000/outpost.goauthentik.io/auth/traefik
+    trustForwardHeader: false
+    authRequestHeaders:
+      - Cookie
+    # Use only the backend credentials returned by the outpost.
+    authResponseHeaders:
+      - Authorization

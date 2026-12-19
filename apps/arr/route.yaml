@@ -9,16 +9,34 @@ spec:
   routes:
     - kind: Rule
       match: Host(`qbittorrent.licht`)
+      priority: 10
+      middlewares:
+        - name: qbittorrent-forward-auth
       services:
         - name: arr
           port: 8080
     - kind: Rule
+      match: (Host(`qbittorrent.licht`) || Host(`nzbget.licht`) || Host(`prowlarr.licht`) || Host(`lidarr.licht`) || Host(`bazarr.licht`)) && PathPrefix(`/outpost.goauthentik.io/`)
+      priority: 15
+      services:
+        - name: authentik-outpost
+          namespace: authentik-outpost
+          port: 9000
+    - kind: Rule
       match: Host(`nzbget.licht`)
+      priority: 10
+      middlewares:
+        - name: authentik-forward-auth
+          namespace: authentik-outpost
       services:
         - name: arr
           port: 6789
     - kind: Rule
       match: Host(`prowlarr.licht`)
+      priority: 10
+      middlewares:
+        - name: authentik-forward-auth
+          namespace: authentik-outpost
       services:
         - name: arr
           port: 9696
@@ -34,11 +52,19 @@ spec:
           port: 7878
     - kind: Rule
       match: Host(`lidarr.licht`)
+      priority: 10
+      middlewares:
+        - name: authentik-forward-auth
+          namespace: authentik-outpost
       services:
         - name: arr
           port: 8686
     - kind: Rule
       match: Host(`bazarr.licht`)
+      priority: 10
+      middlewares:
+        - name: authentik-forward-auth
+          namespace: authentik-outpost
       services:
         - name: arr
           port: 6767
