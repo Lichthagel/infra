@@ -31,6 +31,13 @@
   },
   "packageRules": [
     {
+      "description": "Group Authentik Helm chart and distroless image updates",
+      "matchFileNames": ["apps/authentik/Chart.yaml", "apps/authentik/values.yaml"],
+      "matchManagers": ["helmv3", "helm-values"],
+      "matchDepNames": ["authentik", "ghcr.io/goauthentik/server"],
+      "groupName": "Authentik"
+    },
+    {
       "description": "Group LiteLLM Helm chart and image updates",
       "matchFileNames": ["apps/litellm/**"],
       "matchManagers": ["helmv3", "helm-values"],
