@@ -20,6 +20,8 @@ the Authentik provider's allowed redirect URIs as:
 - `https://netbird.licht.moe/#callback`
 - `https://netbird.licht.moe/#silent-callback`
 - `http://localhost:53000` for CLI PKCE login
+- `https://netbird.licht.moe/api/reverse-proxy/callback` (strict match) for
+  reverse proxy SSO
 
 The embedded IdP database (`netbird_idp`) and session-cookie key remain in the
 sealed Secret for rollback but are unused by this configuration. Keep the
@@ -76,3 +78,7 @@ create the token; the proxy waits for the Secret before starting.
 Check that the `nb.licht.moe` cluster shows **Online**, then add a service and
 test its public HTTPS hostname. The deployment also supports NetBird-only
 services; it exposes no custom TCP or UDP ports.
+
+To verify Authentik SSO after syncing, enable SSO on a reverse proxy service
+and open its URL in a private browser window. Sign in through Authentik and
+confirm NetBird redirects you back to the service.

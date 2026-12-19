@@ -50,6 +50,8 @@ backend:
           enabled: false
         httpConfig:
           authAudience: "{{ .IDP_CLIENT_ID }}"
+          authClientID: "{{ .IDP_CLIENT_ID }}"
+          authCallbackURL: https://netbird.licht.moe/api/reverse-proxy/callback
           authIssuer: https://authentik.licht.moe/application/o/netbird/
           authUserIDClaim: ""
           authKeysLocation: https://authentik.licht.moe/application/o/netbird/jwks/
