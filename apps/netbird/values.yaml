@@ -25,7 +25,7 @@ backend:
     management:
       image:
         repository: docker.io/netbirdio/management
-        tag: "0.84.1"
+        tag: "0.85.2"
       persistence:
         existingClaim: netbird-data
       config:
@@ -103,11 +103,11 @@ backend:
     signal:
       image:
         repository: docker.io/netbirdio/signal
-        tag: "0.84.1"
+        tag: "0.85.2"
     relay:
       image:
         repository: docker.io/netbirdio/relay
-        tag: "0.84.1"
+        tag: "0.85.2"
       config:
         exposedAddress: rels://netbird.licht.moe:443/relay
         authSecretRef:
