@@ -31,6 +31,13 @@
   },
   "packageRules": [
     {
+      "description": "Group the NetBird backend images",
+      "matchFileNames": ["apps/netbird/values.yaml"],
+      "matchManagers": ["helm-values"],
+      "matchDepNames": ["docker.io/netbirdio/management", "docker.io/netbirdio/signal", "docker.io/netbirdio/relay"],
+      "groupName": "NetBird backend"
+    },
+    {
       "description": "Group Authentik Helm chart and distroless image updates",
       "matchFileNames": ["apps/authentik/Chart.yaml", "apps/authentik/values.yaml"],
       "matchManagers": ["helmv3", "helm-values"],
