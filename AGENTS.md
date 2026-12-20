@@ -4,9 +4,9 @@ Kubernetes GitOps repo. ArgoCD manages everything; no `helm install`, no `kubect
 
 ## Architecture
 
-- **Clusters:** `hizuru`, `shinobu`, `tsubasa`, `sumireko`
+- **Clusters:** `hizuru`, `tsubasa`, `sumireko`
 - **Deployment pattern:** Each cluster has a directory under `clusters/<name>/` containing ArgoCD `Application` manifests. These point to paths under `apps/`.
-  - `hizuru`, `shinobu`, `tsubasa`: flat YAML files (one per app)
+  - `hizuru`, `tsubasa`: flat YAML files (one per app)
   - `sumireko`: Helm chart (`Chart.yaml` + `templates/*.yaml`) parameterized via `clusters/sumireko/values.yaml`
 - **Apps:** live under `apps/<name>/`. Two formats:
   - Standalone K8s manifests (+ optional `kustomization.yaml`, config files)
@@ -25,7 +25,7 @@ No test/lint/typecheck commands exist. This is pure YAML infra.
 
 1. Create `apps/<name>/` with manifests or a Helm chart
 2. Add an ArgoCD Application in the appropriate cluster directory:
-   - For flat clusters (`hizuru`, `shinobu`, `tsubasa`): create `clusters/<cluster>/<app>.yaml`
+   - For flat clusters (`hizuru`, `tsubasa`): create `clusters/<cluster>/<app>.yaml`
    - For sumireko: add a template to `clusters/sumireko/templates/` and pass values via `values.yaml`
 
 ## Gotchas
