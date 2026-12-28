@@ -32,9 +32,14 @@
   "packageRules": [
     {
       "description": "Group the NetBird backend images",
-      "matchFileNames": ["apps/netbird/values.yaml"],
-      "matchManagers": ["helm-values"],
-      "matchDepNames": ["docker.io/netbirdio/management", "docker.io/netbirdio/signal", "docker.io/netbirdio/relay"],
+      "matchFileNames": ["apps/netbird/values.yaml", "apps/netbird/templates/reverse-proxy.yaml"],
+      "matchManagers": ["helm-values", "kubernetes"],
+      "matchDepNames": [
+        "docker.io/netbirdio/management",
+        "docker.io/netbirdio/signal",
+        "docker.io/netbirdio/relay",
+        "docker.io/netbirdio/reverse-proxy"
+      ],
       "groupName": "NetBird backend"
     },
     {
