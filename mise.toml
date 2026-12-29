@@ -1,3 +1,15 @@
 [tools]
+"github:go-acme/lego" = "latest"
 helm = "latest"
-kubeseal = "0.41.2"
+kubeseal = "latest"
+
+[tasks.update-dns-tls]
+description = "Update the dns-tls secret using lego and kubectl"
+run = """
+lego && \
+kubectl create secret tls dns-tls \
+  --cert=.lego/certificates/dns.crt \
+  --key=.lego/certificates/dns.key \
+  -n aghome \
+  --dry-run=client -o yaml | kubectl apply -f -
+"""

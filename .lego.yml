@@ -1,0 +1,19 @@
+certificates:
+  dns:
+    account: default
+    challenge: cloudflare-dns
+    domains:
+      - dns.licht.moe
+      - "*.dns.licht.moe"
+
+challenges:
+  cloudflare-dns:
+    # requires CF_DNS_API_TOKEN ('Zone / Zone / Read' & 'Zone / DNS / Edit')
+    dns:
+      provider: cloudflare
+
+accounts:
+  default:
+    server: letsencrypt
+  staging:
+    server: letsencrypt-staging
