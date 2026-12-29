@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: technitium
+  namespace: technitium
+spec:
+  type: ClusterIP
+  ipFamilyPolicy: PreferDualStack
+  selector:
+    app: technitium
+  ports:
+    - name: dns-udp
+      port: 53
+      targetPort: dns-udp
+      protocol: UDP
+    - name: dns-tcp
+      port: 53
+      targetPort: dns-tcp
