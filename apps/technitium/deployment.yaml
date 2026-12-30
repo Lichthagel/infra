@@ -40,7 +40,13 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /etc/dns
+            - name: tls-cert
+              mountPath: /etc/dns/tls
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
             claimName: technitium-config
+        - name: tls-cert
+          secret:
+            secretName: dns-tls
