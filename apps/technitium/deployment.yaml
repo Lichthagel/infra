@@ -22,16 +22,9 @@ spec:
           ports:
             - name: dns-udp
               containerPort: 53
-              hostPort: 53
               protocol: UDP
             - name: dns-tcp
               containerPort: 53
-              hostPort: 53
-            - name: dot
-              containerPort: 853
-            - name: doq
-              containerPort: 853
-              protocol: UDP
             - name: web
               containerPort: 5380
           readinessProbe:

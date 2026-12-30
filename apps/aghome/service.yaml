@@ -30,9 +30,11 @@ spec:
     - name: dns-over-tls
       port: 853
       targetPort: 853
+      nodePort: 853
       protocol: TCP
     - name: dns-over-quic
       port: 853
       targetPort: 853
+      nodePort: 853
       protocol: UDP
-  type: ClusterIP
+  type: NodePort
