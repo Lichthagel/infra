@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: technitium
+  namespace: technitium
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: technitium
+  template:
+    metadata:
+      labels:
+        app: technitium
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: technitium
+          image: docker.io/technitium/dns-server:15.6.2
+          ports:
+            - name: dns-udp
+              containerPort: 53
+              protocol: UDP
+            - name: dns-tcp
+              containerPort: 53
+            - name: web
+              containerPort: 5380
+          readinessProbe:
+            httpGet:
+              path: /api/dnsClient/healthCheck
+              port: web
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/dns
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: technitium-config
