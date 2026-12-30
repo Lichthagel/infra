@@ -5,6 +5,13 @@ metadata:
   namespace: technitium
 spec:
   type: ClusterIP
+  clusterIP: 10.108.223.98
+  clusterIPs:
+    - 10.108.223.98
+    - "2001:db8:42:1::5895"
+  ipFamilies:
+    - IPv4
+    - IPv6
   ipFamilyPolicy: PreferDualStack
   selector:
     app: technitium
