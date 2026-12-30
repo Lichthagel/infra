@@ -20,6 +20,9 @@ kind: Service
 metadata:
   name: aghome-dot
   namespace: aghome
+  annotations:
+    # Client-side apply merges Service ports by port number, conflating TCP and UDP 853.
+    argocd.argoproj.io/sync-options: Replace=true
   labels:
     app: aghome
 spec:
