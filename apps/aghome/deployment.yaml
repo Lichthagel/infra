@@ -28,7 +28,6 @@ spec:
           name: https
           protocol: TCP
         - containerPort: 53
-          hostPort: 53
           name: dns
           protocol: UDP
         - containerPort: 853

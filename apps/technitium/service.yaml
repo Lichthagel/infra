@@ -16,3 +16,25 @@ spec:
     - name: dns-tcp
       port: 53
       targetPort: dns-tcp
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: technitium-dot
+  namespace: technitium
+spec:
+  type: NodePort
+  ipFamilyPolicy: PreferDualStack
+  selector:
+    app: technitium
+  ports:
+    - name: dot
+      port: 853
+      targetPort: dot
+      nodePort: 853
+      protocol: TCP
+    - name: doq
+      port: 853
+      targetPort: doq
+      nodePort: 853
+      protocol: UDP
