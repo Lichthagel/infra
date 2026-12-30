@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: pgadmin
-          image: dpage/pgadmin4:9.20.0
+          image: docker.io/dpage/pgadmin4:9.20.0
           env:
             - name: TZ
               value: "Europe/Berlin"
@@ -49,4 +49,3 @@ spec:
             items:
               - key: servers.json
                 path: servers.json
-
