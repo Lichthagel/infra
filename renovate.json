@@ -31,6 +31,13 @@
   },
   "packageRules": [
     {
+      "description": "Track stable LinuxServer Jellyfin tags with or without Ubuntu build suffixes",
+      "matchFileNames": ["apps/jellyfin/deployment.yaml"],
+      "matchManagers": ["kubernetes"],
+      "matchDepNames": ["ghcr.io/linuxserver/jellyfin"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:ubu\\d+-ls(?<build>\\d+))?$"
+    },
+    {
       "description": "Group the NetBird backend images",
       "matchFileNames": ["apps/netbird/values.yaml", "apps/netbird/templates/reverse-proxy.yaml"],
       "matchManagers": ["helm-values", "kubernetes"],
