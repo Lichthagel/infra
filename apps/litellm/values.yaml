@@ -6,7 +6,7 @@ litellm:
   image:
     repository: ghcr.io/berriai/litellm
     pullPolicy: IfNotPresent
-    tag: "v1.115.1"
+    tag: "v1.116.0"
 
   masterKey:
     secretName: litellm-masterkey
