@@ -16,7 +16,7 @@ spec:
         - name: arr
           port: 8080
     - kind: Rule
-      match: (Host(`qbittorrent.licht`) || Host(`nzbget.licht`) || Host(`prowlarr.licht`) || Host(`lidarr.licht`) || Host(`bazarr.licht`)) && PathPrefix(`/outpost.goauthentik.io/`)
+      match: (Host(`qbittorrent.licht`) || Host(`nzbget.licht`) || Host(`prowlarr.licht`) || Host(`lidarr.licht`)) && PathPrefix(`/outpost.goauthentik.io/`)
       priority: 15
       services:
         - name: authentik-outpost
@@ -61,10 +61,6 @@ spec:
           port: 8686
     - kind: Rule
       match: Host(`bazarr.licht`)
-      priority: 10
-      middlewares:
-        - name: authentik-forward-auth
-          namespace: authentik-outpost
       services:
         - name: arr
           port: 6767
