@@ -1,0 +1,18 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: technitium
+  namespace: technitium
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`admin.dns.licht.moe`)
+      # Take precedence over AdGuard Home's wildcard DNS route.
+      priority: 100
+      services:
+        - name: technitium
+          port: 5380
+  tls:
+    secretName: dns-tls

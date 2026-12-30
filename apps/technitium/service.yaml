@@ -23,3 +23,6 @@ spec:
     - name: dns-tcp
       port: 53
       targetPort: dns-tcp
+    - name: web
+      port: 5380
+      targetPort: web
